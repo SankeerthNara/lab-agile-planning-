@@ -9,7 +9,7 @@ class CounterStore {
   constructor() {
     // Map<id, { id, name, value }>
     this.countersById = new Map();
-    // Map<name, id> - enforces unique names
+    // Map<normalized name, id> - enforces unique names, ignoring case and outer spaces
     this.idByName = new Map();
   }
 
@@ -25,7 +25,13 @@ class CounterStore {
       err.status = 400;
       throw err;
     }
-    if (this.idByName.has(name)) {
+    if (!Number.isFinite(startValue)) {
+      const err = new Error('startValue must be a number');
+      err.status = 400;
+      throw err;
+    }
+    name = name.trim();
+    if (this.idByName.has(name.toLowerCase())) {
       const err = new Error(`Counter with name "${name}" already exists`);
       err.status = 409;
       throw err;
@@ -34,7 +40,7 @@ class CounterStore {
     const id = randomUUID();
     const counter = { id, name, value: startValue };
     this.countersById.set(id, counter);
-    this.idByName.set(name, id);
+    this.idByName.set(name.toLowerCase(), id);
     return { ...counter };
   }
 
@@ -62,6 +68,11 @@ class CounterStore {
       err.status = 404;
       throw err;
     }
+    if (!Number.isFinite(amount)) {
+      const err = new Error('amount must be a number');
+      err.status = 400;
+      throw err;
+    }
     counter.value += amount;
     return { ...counter };
   }
@@ -75,7 +86,7 @@ class CounterStore {
       throw err;
     }
     this.countersById.delete(id);
-    this.idByName.delete(counter.name);
+    this.idByName.delete(counter.name.toLowerCase());
     return true;
   }
 }

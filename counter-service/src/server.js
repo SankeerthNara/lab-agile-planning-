@@ -35,7 +35,7 @@ function createApp() {
   // Increment a single counter (does not affect others)
   app.post('/counters/:id/increment', (req, res, next) => {
     try {
-      const amount = req.body && typeof req.body.amount === 'number' ? req.body.amount : 1;
+      const { amount } = req.body || {};
       res.json(store.incrementCounter(req.params.id, amount));
     } catch (err) {
       next(err);
